@@ -1,0 +1,15 @@
+# Visual Studio / .NET
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.userprefs
+*.log
+TestResults/
+# Gizli ayarlar (parola, anahtar) depoya girmez
+appsettings.Development.json
+secrets.json
+*.db
+*.db-shm
+*.db-wal

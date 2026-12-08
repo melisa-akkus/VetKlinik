@@ -1,0 +1,7 @@
+/* PatiKlinik tema renkleri (Bootstrap 5 üzerine) */
+:root { --teal: #0f766e; --teal-koyu: #115e59; }
+.bg-teal { background-color: var(--teal) !important; }
+.text-teal { color: var(--teal) !important; }
+.btn-teal { background-color: var(--teal); border-color: var(--teal); color: #fff; }
+.btn-teal:hover { background-color: var(--teal-koyu); border-color: var(--teal-koyu); color: #fff; }
+.navbar .btn-link.nav-link { text-decoration: none; }

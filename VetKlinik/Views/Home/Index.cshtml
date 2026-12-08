@@ -1,0 +1,11 @@
+@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+<div class="p-5 mb-4 bg-light rounded-3 text-center">
+    <h1 class="display-5 fw-bold"><i class="bi bi-heart-pulse text-teal"></i> PatiKlinik</h1>
+    <p class="lead">Evcil dostunuz için randevu alın, aşı takvimini takip edin.</p>
+    @if (!User.Identity!.IsAuthenticated)
+    {
+        <a class="btn btn-teal btn-lg" asp-controller="Account" asp-action="Register">Hemen Üye Ol</a>
+    }
+</div>
