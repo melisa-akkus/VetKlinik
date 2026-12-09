@@ -1,0 +1,78 @@
+@model Veteriner
+@{
+    ViewData["Title"] = Model.AdSoyad;
+    var yeni = (MusaitlikFormViewModel)ViewBag.YeniMusaitlik;
+    var saatler = Model.MusaitlikSaatleri
+        .OrderBy(m => Array.IndexOf(GunAdlari.HaftaSirasi, m.Gun))
+        .ThenBy(m => m.BaslangicSaati)
+        .ToList();
+}
+<partial name="_AdminMenu" />
+<div class="d-flex justify-content-between align-items-center">
+    <h2>@Model.AdSoyad</h2>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary"><i class="bi bi-pencil"></i> Düzenle</a>
+</div>
+<dl class="row">
+    <dt class="col-sm-3">Uzmanlık</dt><dd class="col-sm-9">@Model.Uzmanlik</dd>
+    <dt class="col-sm-3">Telefon</dt><dd class="col-sm-9">@(Model.Telefon ?? "-")</dd>
+    <dt class="col-sm-3">Giriş E-postası</dt><dd class="col-sm-9">@Model.Kullanici?.Email</dd>
+    <dt class="col-sm-3">Hizmetler</dt>
+    <dd class="col-sm-9">@(Model.Hizmetler.Any() ? string.Join(", ", Model.Hizmetler.Select(h => h.Ad)) : "-")</dd>
+</dl>
+
+<h4 class="mt-4">Çalışma (Müsaitlik) Saatleri</h4>
+<p class="text-muted small">Hayvan sahipleri bu veterinere yalnızca bu saat aralıklarında randevu alabilir.</p>
+<div class="row">
+    <div class="col-md-6">
+        <table class="table table-sm">
+            <thead class="table-light"><tr><th>Gün</th><th>Saat</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var m in saatler)
+                {
+                    <tr>
+                        <td>@GunAdlari.Turkce(m.Gun)</td>
+                        <td>@m.BaslangicSaati.ToString("HH:mm") - @m.BitisSaati.ToString("HH:mm")</td>
+                        <td class="text-end">
+                            <form asp-action="MusaitlikSil" asp-route-id="@m.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-x-lg"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (!saatler.Any())
+                {
+                    <tr><td colspan="3" class="text-muted">Henüz çalışma saati tanımlanmadı.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="col-md-6">
+        <div class="card"><div class="card-body">
+            <h6>Saat Aralığı Ekle</h6>
+            <form asp-action="MusaitlikEkle" method="post">
+                <input type="hidden" name="VeterinerId" value="@Model.Id" />
+                <div class="mb-2">
+                    <label class="form-label">Gün</label>
+                    <select name="Gun" class="form-select">
+                        @foreach (var g in GunAdlari.HaftaSirasi)
+                        {
+                            <option value="@((int)g)" selected="@(g == yeni.Gun)">@GunAdlari.Turkce(g)</option>
+                        }
+                    </select>
+                </div>
+                <div class="row">
+                    <div class="col mb-2">
+                        <label class="form-label">Başlangıç</label>
+                        <input type="time" name="BaslangicSaati" value="@yeni.BaslangicSaati.ToString("HH:mm")" class="form-control" required />
+                    </div>
+                    <div class="col mb-2">
+                        <label class="form-label">Bitiş</label>
+                        <input type="time" name="BitisSaati" value="@yeni.BitisSaati.ToString("HH:mm")" class="form-control" required />
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-teal btn-sm"><i class="bi bi-plus-lg"></i> Ekle</button>
+            </form>
+        </div></div>
+    </div>
+</div>
+<a asp-action="Index" class="btn btn-outline-secondary mt-3">Listeye Dön</a>

@@ -1,4 +1,6 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
@@ -47,6 +49,15 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
+
+// Türkçe kültür: tarih ve ondalık sayılar (750,50) Türkçe biçimde okunur/gösterilir
+var trKultur = new CultureInfo("tr-TR");
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(trKultur),
+    SupportedCultures = new[] { trKultur },
+    SupportedUICultures = new[] { trKultur }
+});
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();

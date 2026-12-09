@@ -1,0 +1,58 @@
+@model VeterinerFormViewModel
+@{
+    var yeniMi = Model.Id == 0;
+}
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="row">
+    <div class="col mb-3">
+        <label asp-for="Ad" class="form-label"></label>
+        <input asp-for="Ad" class="form-control" />
+        <span asp-validation-for="Ad" class="text-danger small"></span>
+    </div>
+    <div class="col mb-3">
+        <label asp-for="Soyad" class="form-label"></label>
+        <input asp-for="Soyad" class="form-control" />
+        <span asp-validation-for="Soyad" class="text-danger small"></span>
+    </div>
+</div>
+<div class="mb-3">
+    <label asp-for="Uzmanlik" class="form-label"></label>
+    <input asp-for="Uzmanlik" class="form-control" placeholder="Örn: Küçük Hayvan, Cerrahi" list="uzmanlikOnerileri" />
+    <datalist id="uzmanlikOnerileri">
+        <option value="Küçük Hayvan"></option>
+        <option value="Egzotik Hayvan"></option>
+        <option value="Cerrahi"></option>
+        <option value="Dermatoloji"></option>
+        <option value="Diş Hekimliği"></option>
+    </datalist>
+    <span asp-validation-for="Uzmanlik" class="text-danger small"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Telefon" class="form-label"></label>
+    <input asp-for="Telefon" class="form-control" />
+    <span asp-validation-for="Telefon" class="text-danger small"></span>
+</div>
+<div class="row">
+    <div class="col mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger small"></span>
+    </div>
+    <div class="col mb-3">
+        <label asp-for="Sifre" class="form-label"></label>
+        <input asp-for="Sifre" class="form-control" placeholder="@(yeniMi ? "" : "Değiştirmek için doldurun")" />
+        <span asp-validation-for="Sifre" class="text-danger small"></span>
+    </div>
+</div>
+<div class="mb-3">
+    <label class="form-label">Verebildiği Hizmetler</label>
+    <div class="border rounded p-2">
+        @foreach (var h in Model.TumHizmetler)
+        {
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="checkbox" name="SeciliHizmetIdler" value="@h.Value" id="hizmet_@h.Value" checked="@h.Selected" />
+                <label class="form-check-label" for="hizmet_@h.Value">@h.Text</label>
+            </div>
+        }
+    </div>
+</div>

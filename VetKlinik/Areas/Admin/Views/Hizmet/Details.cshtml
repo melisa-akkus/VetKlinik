@@ -1,0 +1,24 @@
+@model Hizmet
+@{
+    ViewData["Title"] = Model.Ad;
+}
+<partial name="_AdminMenu" />
+<h2>@Model.Ad</h2>
+<dl class="row">
+    <dt class="col-sm-3">Açıklama</dt><dd class="col-sm-9">@(Model.Aciklama ?? "-")</dd>
+    <dt class="col-sm-3">Süre</dt><dd class="col-sm-9">@Model.SureDakika dakika</dd>
+    <dt class="col-sm-3">Ücret</dt><dd class="col-sm-9">@Model.Ucret.ToString("C2")</dd>
+    <dt class="col-sm-3">Veren Veterinerler</dt>
+    <dd class="col-sm-9">
+        @if (Model.Veterinerler.Any())
+        {
+            @string.Join(", ", Model.Veterinerler.Select(v => v.AdSoyad))
+        }
+        else
+        {
+            <span class="text-muted">Henüz atanmadı</span>
+        }
+    </dd>
+</dl>
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">Düzenle</a>
+<a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>

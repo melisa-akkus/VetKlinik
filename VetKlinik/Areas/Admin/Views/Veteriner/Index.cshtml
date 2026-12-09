@@ -1,0 +1,39 @@
+@model List<Veteriner>
+@{
+    ViewData["Title"] = "Veterinerler";
+}
+<partial name="_AdminMenu" />
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Veterinerler</h2>
+    <a asp-action="Create" class="btn btn-teal"><i class="bi bi-plus-lg"></i> Yeni Veteriner</a>
+</div>
+<table class="table table-hover align-middle">
+    <thead class="table-light">
+        <tr><th>Ad Soyad</th><th>Uzmanlık</th><th>Hizmetler</th><th>Giriş E-postası</th><th class="text-end">İşlemler</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var v in Model)
+        {
+            <tr>
+                <td><strong>@v.AdSoyad</strong></td>
+                <td>@v.Uzmanlik</td>
+                <td>
+                    @foreach (var h in v.Hizmetler)
+                    {
+                        <span class="badge text-bg-light border">@h.Ad</span>
+                    }
+                </td>
+                <td class="small">@v.Kullanici?.Email</td>
+                <td class="text-end text-nowrap">
+                    <a asp-action="Details" asp-route-id="@v.Id" class="btn btn-sm btn-outline-secondary" title="Detay ve çalışma saatleri"><i class="bi bi-clock"></i></a>
+                    <a asp-action="Edit" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                    <a asp-action="Delete" asp-route-id="@v.Id" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="5" class="text-center text-muted">Henüz veteriner yok.</td></tr>
+        }
+    </tbody>
+</table>

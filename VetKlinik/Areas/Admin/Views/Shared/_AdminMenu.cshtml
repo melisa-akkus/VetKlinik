@@ -1,0 +1,11 @@
+@* Admin sayfalarının üstündeki sekmeli menü *@
+@{
+    var aktif = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Sinif(string c) => aktif == c ? "nav-link active" : "nav-link";
+}
+<ul class="nav nav-pills mb-4 border-bottom pb-2">
+    <li class="nav-item"><a class="@Sinif("Panel")" asp-area="Admin" asp-controller="Panel" asp-action="Index"><i class="bi bi-speedometer2"></i> Özet</a></li>
+    <li class="nav-item"><a class="@Sinif("Hizmet")" asp-area="Admin" asp-controller="Hizmet" asp-action="Index"><i class="bi bi-clipboard2-pulse"></i> Hizmetler</a></li>
+    <li class="nav-item"><a class="@Sinif("Veteriner")" asp-area="Admin" asp-controller="Veteriner" asp-action="Index"><i class="bi bi-person-badge"></i> Veterinerler</a></li>
+    <li class="nav-item"><a class="@Sinif("Klinik")" asp-area="Admin" asp-controller="Klinik" asp-action="Edit"><i class="bi bi-hospital"></i> Klinik</a></li>
+</ul>

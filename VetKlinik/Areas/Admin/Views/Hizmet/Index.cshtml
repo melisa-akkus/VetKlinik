@@ -1,0 +1,34 @@
+@model List<Hizmet>
+@{
+    ViewData["Title"] = "Hizmetler";
+}
+<partial name="_AdminMenu" />
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Hizmetler</h2>
+    <a asp-action="Create" class="btn btn-teal"><i class="bi bi-plus-lg"></i> Yeni Hizmet</a>
+</div>
+<table class="table table-hover align-middle">
+    <thead class="table-light">
+        <tr><th>Hizmet</th><th>Süre</th><th>Ücret</th><th>Veteriner Sayısı</th><th class="text-end">İşlemler</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var h in Model)
+        {
+            <tr>
+                <td><strong>@h.Ad</strong><div class="small text-muted">@h.Aciklama</div></td>
+                <td>@h.SureDakika dk</td>
+                <td>@h.Ucret.ToString("C2")</td>
+                <td>@h.Veterinerler.Count</td>
+                <td class="text-end">
+                    <a asp-action="Details" asp-route-id="@h.Id" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a>
+                    <a asp-action="Edit" asp-route-id="@h.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                    <a asp-action="Delete" asp-route-id="@h.Id" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="5" class="text-center text-muted">Henüz hizmet yok.</td></tr>
+        }
+    </tbody>
+</table>

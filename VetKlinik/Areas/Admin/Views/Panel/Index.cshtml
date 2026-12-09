@@ -1,0 +1,31 @@
+@model PanelOzetViewModel
+@{
+    ViewData["Title"] = "Admin Paneli";
+    var kartlar = new (string Baslik, int Deger, string Ikon, string Renk)[]
+    {
+        ("Hizmet", Model.HizmetSayisi, "bi-clipboard2-pulse", "primary"),
+        ("Veteriner", Model.VeterinerSayisi, "bi-person-badge", "success"),
+        ("Üye", Model.UyeSayisi, "bi-people", "info"),
+        ("Evcil Hayvan", Model.EvcilHayvanSayisi, "bi-heart", "danger"),
+        ("Bekleyen Randevu", Model.BekleyenRandevuSayisi, "bi-hourglass-split", "warning"),
+        ("Bugünkü Randevu", Model.BugunkuRandevuSayisi, "bi-calendar-check", "secondary")
+    };
+}
+<partial name="_AdminMenu" />
+<h2 class="mb-4">Admin Paneli</h2>
+<div class="row g-3">
+    @foreach (var k in kartlar)
+    {
+        <div class="col-6 col-md-4">
+            <div class="card border-@k.Renk shadow-sm h-100">
+                <div class="card-body d-flex align-items-center">
+                    <i class="bi @k.Ikon fs-1 text-@k.Renk me-3"></i>
+                    <div>
+                        <div class="fs-3 fw-bold">@k.Deger</div>
+                        <div class="text-muted">@k.Baslik</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

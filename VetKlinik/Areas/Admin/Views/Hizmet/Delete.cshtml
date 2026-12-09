@@ -1,0 +1,11 @@
+@model Hizmet
+@{
+    ViewData["Title"] = "Hizmeti Sil";
+}
+<partial name="_AdminMenu" />
+<h2 class="text-danger">Hizmeti Sil</h2>
+<p><strong>@Model.Ad</strong> (@Model.SureDakika dk, @Model.Ucret.ToString("C2")) hizmetini silmek istediğinize emin misiniz?</p>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+</form>
