@@ -3,7 +3,7 @@
 - **Öğrenci No:** B221200008
 - **Ad Soyad:** Melisa Akkuş
 - **Ders Grubu:** —
-- **GitHub:** _(depo adresi buraya eklenecek)_
+- **GitHub:** https://github.com/melisa-akkus/VetKlinik
 
 ## Proje Hakkında
 
@@ -24,8 +24,80 @@ bir **MCP (Model Context Protocol)** sunucusu içerir.
 
 ## Çalıştırma
 
-1. `VetKlinik.sln` dosyasını Visual Studio ile açın.
+1. `VetKlinik.slnx` dosyasını Visual Studio ile açın.
 2. Uygulamayı başlatın; veritabanı ilk açılışta migration'larla oluşturulur.
 3. Admin girişi: `b221200008@sakarya.edu.tr` / `sau`
 
-_Rapor bölümleri (ER diyagramı, ekran görüntüleri, REST API, MCP) proje ilerledikçe eklenecektir._
+## Veritabanı Modeli (ER Diyagramı)
+
+```mermaid
+erDiagram
+    ApplicationUser ||--o{ EvcilHayvan : "sahibidir"
+    ApplicationUser |o--o| Veteriner : "hesabı"
+    Veteriner }o--o{ Hizmet : "verebilir (VeterinerHizmet)"
+    Veteriner ||--o{ MusaitlikSaati : "çalışır"
+    EvcilHayvan ||--o{ AsiKaydi : "aşıları"
+    EvcilHayvan ||--o{ Randevu : "alır"
+    Veteriner ||--o{ Randevu : "bakar"
+    Hizmet ||--o{ Randevu : "için"
+
+    Klinik {
+        int Id
+        string Ad
+        time AcilisSaati
+        time KapanisSaati
+    }
+    Hizmet {
+        int Id
+        string Ad
+        int SureDakika
+        decimal Ucret
+    }
+    Veteriner {
+        int Id
+        string Ad
+        string Soyad
+        string Uzmanlik
+        string KullaniciId
+    }
+    MusaitlikSaati {
+        int Id
+        int VeterinerId
+        int Gun
+        time BaslangicSaati
+        time BitisSaati
+    }
+    EvcilHayvan {
+        int Id
+        string Ad
+        string Tur
+        string Irk
+        date DogumTarihi
+        decimal Kilo
+        string SahipId
+    }
+    AsiKaydi {
+        int Id
+        int EvcilHayvanId
+        string AsiAdi
+        date YapildigiTarih
+        date SonrakiDozTarihi
+    }
+    Randevu {
+        int Id
+        int EvcilHayvanId
+        int VeterinerId
+        int HizmetId
+        datetime BaslangicZamani
+        int SureDakika
+        decimal Ucret
+        int Durum
+        string MuayeneNotu
+    }
+```
+
+- Randevu **Bekliyor** durumunda oluşur; Admin veya ilgili veteriner **Onaylandı / Reddedildi** yapar, muayene sonrası **Tamamlandı** olur.
+- Randevuda süre ve ücret o anki değerleriyle saklanır (hizmet fiyatı değişse de geçmiş korunur).
+- Randevusu bulunan hizmet veya veteriner silinemez (Restrict); evcil hayvan silinirse aşı ve randevuları da silinir (Cascade).
+
+_Rapor bölümleri (ekran görüntüleri, REST API, MCP) proje ilerledikçe eklenecektir._
