@@ -22,6 +22,10 @@
             <div class="collapse navbar-collapse" id="anaMenu">
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a></li>
+                    @if (GirisYoneticisi.IsSignedIn(User))
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="EvcilHayvan" asp-action="Index"><i class="bi bi-heart"></i> @(User.IsInRole(Roller.Uye) ? "Hayvanlarım" : "Evcil Hayvanlar")</a></li>
+                    }
                     @if (User.IsInRole(Roller.Admin))
                     {
                         <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-controller="Panel" asp-action="Index"><i class="bi bi-speedometer2"></i> Admin Paneli</a></li>

@@ -1,0 +1,75 @@
+@model EvcilHayvan
+@{
+    ViewData["Title"] = Model.Ad;
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+    var yasAy = (bugun.Year - Model.DogumTarihi.Year) * 12 + bugun.Month - Model.DogumTarihi.Month;
+    var yas = yasAy >= 12 ? $"{yasAy / 12} yaş" : $"{Math.Max(yasAy, 0)} aylık";
+    var duzenleyebilir = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Uye);
+    var asilar = Model.AsiKayitlari.OrderByDescending(a => a.YapildigiTarih).ToList();
+    string Rozet(string durum) => durum switch
+    {
+        "Gecikti" => "danger", "Yaklaşıyor" => "warning", "Planlandı" => "info", _ => "success"
+    };
+}
+<div class="row">
+    <div class="col-md-4 mb-3">
+        @if (!string.IsNullOrEmpty(Model.FotografYolu))
+        {
+            <img src="@Model.FotografYolu" class="img-fluid rounded shadow-sm" alt="@Model.Ad" />
+        }
+        else
+        {
+            <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height:220px">
+                <i class="bi bi-heart-pulse text-teal" style="font-size:4rem"></i>
+            </div>
+        }
+    </div>
+    <div class="col-md-8">
+        <h2>@Model.Ad</h2>
+        <dl class="row">
+            <dt class="col-sm-4">Tür / Irk</dt><dd class="col-sm-8">@Model.Tur @(string.IsNullOrEmpty(Model.Irk) ? "" : "/ " + Model.Irk)</dd>
+            <dt class="col-sm-4">Doğum Tarihi</dt><dd class="col-sm-8">@Model.DogumTarihi.ToString("dd.MM.yyyy") (@yas)</dd>
+            <dt class="col-sm-4">Kilo</dt><dd class="col-sm-8">@Model.Kilo kg</dd>
+            <dt class="col-sm-4">Sahibi</dt><dd class="col-sm-8">@Model.Sahip?.Ad @Model.Sahip?.Soyad</dd>
+        </dl>
+        @if (duzenleyebilir)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil"></i> Düzenle</a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> Sil</a>
+        }
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+    <h4 class="mb-0"><i class="bi bi-shield-plus"></i> Aşı Kayıtları</h4>
+    <a asp-controller="AsiKaydi" asp-action="Create" asp-route-hayvanId="@Model.Id" class="btn btn-teal btn-sm"><i class="bi bi-plus-lg"></i> Aşı Ekle</a>
+</div>
+<table class="table table-sm align-middle">
+    <thead class="table-light">
+        <tr><th>Aşı</th><th>Yapıldığı Tarih</th><th>Sonraki Doz</th><th>Durum</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var a in asilar)
+        {
+            var durum = EvcilHayvanServisi.AsiDurumu(a);
+            <tr>
+                <td>@a.AsiAdi</td>
+                <td>@a.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                <td>@(a.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                <td><span class="badge text-bg-@Rozet(durum)">@durum</span></td>
+                <td class="text-end text-nowrap">
+                    <a asp-controller="AsiKaydi" asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                    <form asp-controller="AsiKaydi" asp-action="Delete" asp-route-id="@a.Id" method="post" class="d-inline"
+                          onsubmit="return confirm('Bu aşı kaydı silinsin mi?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                    </form>
+                </td>
+            </tr>
+        }
+        @if (!asilar.Any())
+        {
+            <tr><td colspan="5" class="text-muted">Henüz aşı kaydı yok.</td></tr>
+        }
+    </tbody>
+</table>
+<a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>

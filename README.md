@@ -100,4 +100,16 @@ erDiagram
 - Randevuda süre ve ücret o anki değerleriyle saklanır (hizmet fiyatı değişse de geçmiş korunur).
 - Randevusu bulunan hizmet veya veteriner silinemez (Restrict); evcil hayvan silinirse aşı ve randevuları da silinir (Cascade).
 
+## Yetkilendirme (Kim neyi görebilir?)
+
+| İşlem | Admin | Veteriner | Üye |
+|---|---|---|---|
+| Admin paneli (hizmet, veteriner, klinik) | ✔ | ✖ | ✖ |
+| Evcil hayvanları görme | Tümü | Tümü | Sadece kendi |
+| Evcil hayvan ekleme | ✖ | ✖ | ✔ (kendi adına) |
+| Aşı kaydı ekleme/düzenleme | ✔ | ✔ | Sadece kendi hayvanı |
+
+Sahiplik kontrolü `Services/EvcilHayvanServisi.cs` içinde tek yerde yapılır: üye, adres çubuğundaki id'yi
+değiştirse bile başka bir üyenin hayvanı sorguya hiç gelmez ve **404** döner.
+
 _Rapor bölümleri (ekran görüntüleri, REST API, MCP) proje ilerledikçe eklenecektir._

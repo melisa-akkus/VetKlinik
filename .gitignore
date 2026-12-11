@@ -13,3 +13,6 @@ secrets.json
 *.db
 *.db-shm
 *.db-wal
+
+# Kullanıcıların yüklediği fotoğraflar depoya girmez
+VetKlinik/wwwroot/uploads/
