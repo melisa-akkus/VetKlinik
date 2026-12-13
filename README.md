@@ -112,4 +112,16 @@ erDiagram
 Sahiplik kontrolü `Services/EvcilHayvanServisi.cs` içinde tek yerde yapılır: üye, adres çubuğundaki id'yi
 değiştirse bile başka bir üyenin hayvanı sorguya hiç gelmez ve **404** döner.
 
+## Randevu Kuralları
+
+Tüm kurallar `Services/RandevuServisi.cs` içinde tek yerde yazılıdır (MVC, REST API ve MCP aynı servisi kullanır):
+
+1. Hayvan randevuyu alan üyeye ait olmalı.
+2. Veteriner seçilen hizmeti veriyor olmalı.
+3. Randevu geçmişte olamaz ve klinik çalışma saatleri içinde olmalı.
+4. Randevunun **başlangıcı + hizmet süresi** veterinerin o günkü müsaitlik aralığına sığmalı.
+5. Veterinerin Bekliyor/Onaylandı durumundaki diğer randevularıyla **hizmet süresi dahil** çakışmamalı
+   (`A.başlangıç < B.bitiş && B.başlangıç < A.bitiş`).
+6. Randevu her zaman **Bekliyor** durumunda oluşur. Uygun değilse kullanıcıya nedeni gösterilir.
+
 _Rapor bölümleri (ekran görüntüleri, REST API, MCP) proje ilerledikçe eklenecektir._

@@ -5,3 +5,4 @@
 .btn-teal { background-color: var(--teal); border-color: var(--teal); color: #fff; }
 .btn-teal:hover { background-color: var(--teal-koyu); border-color: var(--teal-koyu); color: #fff; }
 .navbar .btn-link.nav-link { text-decoration: none; }
+.validation-summary-valid { display: none; }

@@ -1,0 +1,99 @@
+@model RandevuAlViewModel
+@{
+    ViewData["Title"] = "Randevu Al";
+    var tarihStr = Model.Tarih?.ToString("yyyy-MM-dd");
+}
+<h2><i class="bi bi-calendar-plus"></i> Randevu Al</h2>
+
+@* 1. adım: hayvan, hizmet ve tarih seçimi (GET ile uygun saatleri getirir) *@
+<form asp-action="Create" method="get" class="card card-body mb-4 shadow-sm" id="secimFormu">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label">Evcil Hayvan</label>
+            <select name="evcilHayvanId" class="form-select" asp-items="@(new SelectList(Model.Hayvanlar, "Value", "Text", Model.EvcilHayvanId))" required>
+                <option value="">Seçin...</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Hizmet</label>
+            <select name="hizmetId" class="form-select" asp-items="@(new SelectList(Model.Hizmetler, "Value", "Text", Model.HizmetId))" required>
+                <option value="">Seçin...</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Tarih</label>
+            <input type="date" name="tarih" value="@tarihStr" min="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" required />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-teal w-100"><i class="bi bi-search"></i> Uygun Saatler</button>
+        </div>
+    </div>
+</form>
+
+<div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+
+@if (Model.UygunSaatler != null)
+{
+    <h4>@Model.Tarih?.ToString("dd MMMM yyyy dddd") için uygun saatler</h4>
+    @if (!Model.UygunSaatler.Any())
+    {
+        <div class="alert alert-warning">Bu tarihte seçilen hizmet için boş saat yok. Başka bir gün deneyin.</div>
+    }
+    @foreach (var vet in Model.UygunSaatler)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title mb-1"><i class="bi bi-person-badge"></i> @vet.VeterinerAdi</h5>
+                <div class="text-muted small mb-2">@vet.Uzmanlik</div>
+                @foreach (var saat in vet.Saatler)
+                {
+                    @* Her saat butonu ayrı bir form: tıklanınca randevu oluşturulur *@
+                    <form asp-action="Create" method="post" class="d-inline">
+                        <input type="hidden" name="EvcilHayvanId" value="@Model.EvcilHayvanId" />
+                        <input type="hidden" name="HizmetId" value="@Model.HizmetId" />
+                        <input type="hidden" name="Tarih" value="@tarihStr" />
+                        <input type="hidden" name="VeterinerId" value="@vet.VeterinerId" />
+                        <input type="hidden" name="Saat" value="@saat.ToString("HH:mm")" />
+                        <button type="submit" class="btn btn-outline-success btn-sm mb-1 saat-btn">@saat.ToString("HH:mm")</button>
+                    </form>
+                }
+            </div>
+        </div>
+    }
+
+    @* Elle saat girme: uygun olmayan saat seçilirse sistem nedenini söyler *@
+    <details class="mt-3">
+        <summary>Saati kendim girmek istiyorum</summary>
+        <form asp-action="Create" method="post" class="row g-2 align-items-end mt-2">
+            <input type="hidden" name="EvcilHayvanId" value="@Model.EvcilHayvanId" />
+            <input type="hidden" name="HizmetId" value="@Model.HizmetId" />
+            <input type="hidden" name="Tarih" value="@tarihStr" />
+            <div class="col-md-4">
+                <label class="form-label">Veteriner</label>
+                <select name="VeterinerId" class="form-select" asp-items="@(new SelectList(Model.TumVeterinerler, "Value", "Text"))" required></select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Saat</label>
+                <input type="time" name="Saat" class="form-control" step="900" required />
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-teal">Randevu Al</button>
+            </div>
+        </form>
+    </details>
+}
+
+@section Scripts {
+    <script>
+        // jQuery: saat butonuna tıklanınca onay iste ve çift tıklamayı engelle
+        $(function () {
+            $('.saat-btn').on('click', function (e) {
+                e.preventDefault();
+                var saat = $(this).text();
+                if (!confirm(saat + ' saatine randevu talebi oluşturulsun mu?')) return;
+                $('.saat-btn').prop('disabled', true);
+                this.form.submit();
+            });
+        });
+    </script>
+}
