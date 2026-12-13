@@ -1,0 +1,104 @@
+@model List<Randevu>
+@{
+    ViewData["Title"] = "Randevu Yönetimi";
+    var secili = (RandevuDurumu?)ViewBag.SeciliDurum;
+    var adminMi = User.IsInRole(Roller.Admin);
+}
+<h2 class="mb-3"><i class="bi bi-calendar2-check"></i> Randevu Yönetimi
+    <small class="text-muted fs-6">@(adminMi ? "(tüm randevular)" : "(size ait randevular)")</small></h2>
+
+@* Durum filtresi *@
+<div class="btn-group mb-3 flex-wrap">
+    <a asp-action="Index" class="btn btn-sm @(secili == null ? "btn-dark" : "btn-outline-dark")">Tümü</a>
+    @foreach (RandevuDurumu d in Enum.GetValues<RandevuDurumu>())
+    {
+        <a asp-action="Index" asp-route-durum="@d" class="btn btn-sm @(secili == d ? "btn-" + RandevuGorunum.Renk(d) : "btn-outline-" + RandevuGorunum.Renk(d))">@RandevuGorunum.Metin(d)</a>
+    }
+</div>
+
+<table class="table table-hover align-middle">
+    <thead class="table-light">
+        <tr><th>Tarih / Saat</th><th>Hayvan / Sahibi</th><th>Hizmet</th>@if (adminMi) { <th>Veteriner</th> }<th>Durum</th><th class="text-end">İşlemler</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td>@r.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")<div class="small text-muted">@r.SureDakika dk · @r.Ucret.ToString("C0")</div></td>
+                <td>
+                    <a asp-controller="EvcilHayvan" asp-action="Details" asp-route-id="@r.EvcilHayvanId">@r.EvcilHayvan?.Ad</a>
+                    <div class="small text-muted">@r.EvcilHayvan?.Sahip?.Ad @r.EvcilHayvan?.Sahip?.Soyad · @r.EvcilHayvan?.Sahip?.PhoneNumber</div>
+                </td>
+                <td>@r.Hizmet?.Ad</td>
+                @if (adminMi) { <td>@r.Veteriner?.AdSoyad</td> }
+                <td>
+                    <span class="badge text-bg-@RandevuGorunum.Renk(r.Durum)">@RandevuGorunum.Metin(r.Durum)</span>
+                    @if (!string.IsNullOrEmpty(r.RedNedeni)) { <div class="small text-danger">@r.RedNedeni</div> }
+                    @if (!string.IsNullOrEmpty(r.MuayeneNotu)) { <div class="small text-muted text-truncate" style="max-width:220px" title="@r.MuayeneNotu"><i class="bi bi-journal-medical"></i> @r.MuayeneNotu</div> }
+                </td>
+                <td class="text-end text-nowrap">
+                    @if (r.Durum == RandevuDurumu.Bekliyor)
+                    {
+                        <form asp-action="Onayla" asp-route-id="@r.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-check-lg"></i> Onayla</button>
+                        </form>
+                    }
+                    @if (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi)
+                    {
+                        <button type="button" class="btn btn-sm btn-outline-danger red-btn" data-id="@r.Id" data-bs-toggle="modal" data-bs-target="#redModal">
+                            <i class="bi bi-x-lg"></i> Reddet
+                        </button>
+                    }
+                    @if (r.Durum == RandevuDurumu.Onaylandi || r.Durum == RandevuDurumu.Tamamlandi)
+                    {
+                        <a asp-action="MuayeneNotu" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-journal-medical"></i> @(r.Durum == RandevuDurumu.Tamamlandi ? "Notu Düzenle" : "Muayene Notu")
+                        </a>
+                    }
+                    @if (adminMi)
+                    {
+                        <form asp-action="Sil" asp-route-id="@r.Id" method="post" class="d-inline" onsubmit="return confirm('Randevu kalıcı olarak silinsin mi?');">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary" title="Sil"><i class="bi bi-trash"></i></button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="6" class="text-center text-muted">Randevu yok.</td></tr>
+        }
+    </tbody>
+</table>
+
+@* Red nedeni penceresi (Bootstrap modal) *@
+<div class="modal fade" id="redModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form method="post" asp-action="Reddet" class="modal-content" id="redFormu">
+            <div class="modal-header"><h5 class="modal-title">Randevuyu Reddet</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <input type="hidden" name="id" id="redId" />
+                <label class="form-label">Red nedeni</label>
+                <textarea name="redNedeni" class="form-control" rows="3" required maxlength="500"
+                          placeholder="Örn: Hekim o saatte ameliyatta, lütfen başka bir saat seçin."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                <button type="submit" class="btn btn-danger">Reddet</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // jQuery: tıklanan satırın randevu id'sini red formuna aktar
+        $(function () {
+            $('.red-btn').on('click', function () {
+                $('#redId').val($(this).data('id'));
+                $('#redFormu textarea').val('');
+            });
+        });
+    </script>
+}

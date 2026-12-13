@@ -37,7 +37,7 @@
     <h4>@Model.Tarih?.ToString("dd MMMM yyyy dddd") için uygun saatler</h4>
     @if (!Model.UygunSaatler.Any())
     {
-        <div class="alert alert-warning">Bu tarihte seçilen hizmet için boş saat yok. Başka bir gün deneyin.</div>
+        <div class="alert alert-warning">Bu tarihte seçilen hizmet için boş saat yok. @ViewBag.SaatYokNedeni</div>
     }
     @foreach (var vet in Model.UygunSaatler)
     {

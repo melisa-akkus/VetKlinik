@@ -49,7 +49,11 @@ public class RandevuController : Controller
             if (tarih < DateOnly.FromDateTime(DateTime.Today))
                 ModelState.AddModelError(nameof(model.Tarih), "Geçmiş bir tarih seçilemez.");
             else
+            {
                 model.UygunSaatler = await _randevuServisi.UygunSaatleriGetirAsync(hizmetId.Value, tarih.Value);
+                if (!model.UygunSaatler.Any())
+                    ViewBag.SaatYokNedeni = await _randevuServisi.UygunSaatYokNedeniAsync(hizmetId.Value, tarih.Value);
+            }
         }
 
         await ListeleriDoldurAsync(model);

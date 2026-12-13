@@ -25,7 +25,7 @@ bir **MCP (Model Context Protocol)** sunucusu içerir.
 ## Çalıştırma
 
 1. `VetKlinik.slnx` dosyasını Visual Studio ile açın.
-2. Uygulamayı başlatın; veritabanı ilk açılışta migration'larla oluşturulur.
+2. Uygulamayı başlatın (F5 veya `dotnet run`); veritabanı ilk açılışta migration'larla oluşturulur. Adres: http://localhost:5000
 3. Admin girişi: `b221200008@sakarya.edu.tr` / `sau`
 
 ## Veritabanı Modeli (ER Diyagramı)
@@ -123,5 +123,17 @@ Tüm kurallar `Services/RandevuServisi.cs` içinde tek yerde yazılıdır (MVC, 
 5. Veterinerin Bekliyor/Onaylandı durumundaki diğer randevularıyla **hizmet süresi dahil** çakışmamalı
    (`A.başlangıç < B.bitiş && B.başlangıç < A.bitiş`).
 6. Randevu her zaman **Bekliyor** durumunda oluşur. Uygun değilse kullanıcıya nedeni gösterilir.
+
+## Randevu Onay Akışı
+
+```
+Üye randevu alır ──► Bekliyor ──(Veteriner/Admin onaylar)──► Onaylandı ──(muayene notu girilir)──► Tamamlandı
+                        │                                        │
+                        └──(Reddet + neden)──► Reddedildi ◄──────┘
+Üye, gelecekteki Bekliyor/Onaylandı randevusunu iptal edebilir ──► İptal Edildi
+```
+
+- Veteriner **Randevu Yönetimi** sayfasında yalnızca kendi randevularını görür; Admin hepsini görür ve silebilir.
+- Muayene notu randevu günü gelince girilebilir; kaydedilince randevu **Tamamlandı** olur ve üye notu kendi sayfasında görür.
 
 _Rapor bölümleri (ekran görüntüleri, REST API, MCP) proje ilerledikçe eklenecektir._

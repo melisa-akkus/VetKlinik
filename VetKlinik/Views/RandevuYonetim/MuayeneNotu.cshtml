@@ -1,0 +1,35 @@
+@model Randevu
+@{
+    ViewData["Title"] = "Muayene Notu";
+}
+<h2><i class="bi bi-journal-medical"></i> Muayene Notu</h2>
+<dl class="row">
+    <dt class="col-sm-3">Hayvan</dt><dd class="col-sm-9">@Model.EvcilHayvan?.Ad (@Model.EvcilHayvan?.Tur) – Sahibi: @Model.EvcilHayvan?.Sahip?.Ad @Model.EvcilHayvan?.Sahip?.Soyad</dd>
+    <dt class="col-sm-3">Hizmet</dt><dd class="col-sm-9">@Model.Hizmet?.Ad</dd>
+    <dt class="col-sm-3">Tarih</dt><dd class="col-sm-9">@Model.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")</dd>
+    <dt class="col-sm-3">Veteriner</dt><dd class="col-sm-9">@Model.Veteriner?.AdSoyad</dd>
+</dl>
+<div class="row"><div class="col-lg-8">
+<form asp-action="MuayeneNotu" asp-route-id="@Model.Id" method="post" id="notFormu">
+    <div asp-validation-summary="All" class="alert alert-danger"></div>
+    <label class="form-label">Muayene notu (bulgular, tedavi, öneriler)</label>
+    <textarea name="muayeneNotu" class="form-control" rows="6" maxlength="2000" required>@Model.MuayeneNotu</textarea>
+    <div class="form-text"><span id="karakter">0</span> / 2000 karakter</div>
+    @if (Model.Durum == RandevuDurumu.Onaylandi)
+    {
+        <div class="form-text text-warning">Kaydettiğinizde randevu "Tamamlandı" olarak işaretlenecek.</div>
+    }
+    <button type="submit" class="btn btn-teal mt-2">Kaydet</button>
+    <a asp-action="Index" class="btn btn-outline-secondary mt-2">Vazgeç</a>
+</form>
+</div></div>
+@section Scripts {
+    <script>
+        // jQuery: karakter sayacı
+        $(function () {
+            var $alan = $('#notFormu textarea');
+            var guncelle = function () { $('#karakter').text($alan.val().length); };
+            $alan.on('input', guncelle); guncelle();
+        });
+    </script>
+}

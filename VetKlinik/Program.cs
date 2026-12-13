@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
+using VetKlinik.Altyapi;
 using VetKlinik.Data;
 using VetKlinik.Models;
 using VetKlinik.Services;
@@ -37,7 +38,11 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddScoped<EvcilHayvanServisi>();
 builder.Services.AddScoped<RandevuServisi>();
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    // Ücret ve kilo gibi ondalık alanları "60.50" ve "60,50" biçiminde doğru okumak için
+    options.ModelBinderProviders.Insert(0, new OndalikModelBinderSaglayici());
+});
 
 var app = builder.Build();
 

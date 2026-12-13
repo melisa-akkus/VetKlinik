@@ -30,6 +30,10 @@
                     {
                         <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Randevu" asp-action="Index"><i class="bi bi-calendar-check"></i> Randevularım</a></li>
                     }
+                    @if (User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner))
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="RandevuYonetim" asp-action="Index"><i class="bi bi-calendar2-check"></i> Randevu Yönetimi</a></li>
+                    }
                     @if (User.IsInRole(Roller.Admin))
                     {
                         <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-controller="Panel" asp-action="Index"><i class="bi bi-speedometer2"></i> Admin Paneli</a></li>

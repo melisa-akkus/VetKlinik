@@ -46,12 +46,17 @@ public class RandevuServisi
         var klinik = await _db.Klinikler.FirstAsync();
         var simdi = DateTime.Now;
 
+        // Haftanın gününü C# tarafında hesaplayıp sorguya sabit değer olarak veriyoruz.
+        // (Sorgunun içinde tarih.DayOfWeek yazılırsa SQL Server'ın dil ayarına göre
+        //  günler kayabiliyor; Türkçe SQL Server'da Pazartesi, Pazar gibi algılanabiliyor.)
+        var gun = tarih.DayOfWeek;
+
         // LINQ: bu hizmeti verebilen ve o gün çalışan veterinerler
         var veterinerler = await _db.Veterinerler
             .Include(v => v.MusaitlikSaatleri)
             .Where(v => v.Hizmetler.Any(h => h.Id == hizmetId))
             .Where(v => veterinerId == null || v.Id == veterinerId)
-            .Where(v => v.MusaitlikSaatleri.Any(m => m.Gun == tarih.DayOfWeek))
+            .Where(v => v.MusaitlikSaatleri.Any(m => m.Gun == gun))
             .OrderBy(v => v.Ad)
             .ToListAsync();
 
@@ -61,7 +66,7 @@ public class RandevuServisi
             var randevular = await GunlukRandevularAsync(vet.Id, tarih);
             var saatler = new List<DateTime>();
 
-            foreach (var aralik in vet.MusaitlikSaatleri.Where(m => m.Gun == tarih.DayOfWeek).OrderBy(m => m.BaslangicSaati))
+            foreach (var aralik in vet.MusaitlikSaatleri.Where(m => m.Gun == gun).OrderBy(m => m.BaslangicSaati))
             {
                 // Çalışma aralığını klinik saatleriyle sınırla
                 var bas = aralik.BaslangicSaati < klinik.AcilisSaati ? klinik.AcilisSaati : aralik.BaslangicSaati;
@@ -83,6 +88,36 @@ public class RandevuServisi
         }
         return sonuc;
     }
+
+    // Hiç boş saat çıkmazsa kullanıcıya NEDENİNİ açıklar
+    public async Task<string> UygunSaatYokNedeniAsync(int hizmetId, DateOnly tarih)
+    {
+        var hizmet = await _db.Hizmetler.FindAsync(hizmetId);
+        if (hizmet == null) return "Hizmet bulunamadı.";
+
+        var veterinerler = await _db.Veterinerler
+            .Include(v => v.MusaitlikSaatleri)
+            .Where(v => v.Hizmetler.Any(h => h.Id == hizmetId))
+            .ToListAsync();
+        if (!veterinerler.Any())
+            return $"\"{hizmet.Ad}\" hizmetini veren bir veteriner tanımlı değil.";
+
+        var gun = GunAdlari.Turkce(tarih.DayOfWeek);
+        var calisanlar = veterinerler.Where(v => v.MusaitlikSaatleri.Any(m => m.Gun == tarih.DayOfWeek)).ToList();
+        if (!calisanlar.Any())
+            return $"\"{hizmet.Ad}\" hizmetini veren veterinerler {gun} günü çalışmıyor " +
+                   $"({string.Join(", ", veterinerler.Select(v => v.AdSoyad + ": " + CalismaGunleri(v)))}).";
+
+        var klinik = await _db.Klinikler.FirstAsync();
+        return $"{gun} günü çalışan veterinerlerin ({string.Join(", ", calisanlar.Select(v => v.AdSoyad))}) " +
+               $"tüm saatleri dolu ya da {hizmet.SureDakika} dakikalık hizmet çalışma saatlerine " +
+               $"(klinik: {klinik.AcilisSaati:HH:mm}-{klinik.KapanisSaati:HH:mm}) sığmıyor.";
+    }
+
+    private static string CalismaGunleri(Veteriner v) =>
+        v.MusaitlikSaatleri.Any()
+            ? string.Join("/", v.MusaitlikSaatleri.Select(m => GunAdlari.Turkce(m.Gun)).Distinct())
+            : "çalışma saati yok";
 
     // Randevu oluşturur. Kurallardan biri tutmazsa randevu oluşmaz ve NEDENİ döner.
     // Randevu her zaman "Bekliyor" durumunda oluşur.
@@ -164,6 +199,94 @@ public class RandevuServisi
         _db.Randevular.Add(randevu);
         await _db.SaveChangesAsync();
         return (randevu, hatalar);
+    }
+
+    // ---- Veteriner / Admin: randevu yönetimi ----
+
+    // Admin tüm randevuları, veteriner sadece KENDİ randevularını görür
+    public IQueryable<Randevu> YonetilebilirRandevular(string kullaniciId, bool adminMi) =>
+        _db.Randevular
+            .Include(r => r.EvcilHayvan).ThenInclude(e => e!.Sahip)
+            .Include(r => r.Veteriner)
+            .Include(r => r.Hizmet)
+            .Where(r => adminMi || r.Veteriner!.KullaniciId == kullaniciId);
+
+    public async Task<List<Randevu>> YonetimListesiAsync(string kullaniciId, bool adminMi, RandevuDurumu? durum)
+    {
+        var sorgu = YonetilebilirRandevular(kullaniciId, adminMi);
+        if (durum.HasValue) sorgu = sorgu.Where(r => r.Durum == durum.Value);
+        return await sorgu
+            .OrderBy(r => r.Durum == RandevuDurumu.Bekliyor ? 0 : 1)   // bekleyenler en üstte
+            .ThenByDescending(r => r.BaslangicZamani)
+            .ToListAsync();
+    }
+
+    public Task<Randevu?> YonetimIcinGetirAsync(int id, string kullaniciId, bool adminMi) =>
+        YonetilebilirRandevular(kullaniciId, adminMi).FirstOrDefaultAsync(r => r.Id == id);
+
+    // Onay: yalnızca "Bekliyor" randevu onaylanabilir
+    public async Task<string?> OnaylaAsync(int id, string kullaniciId, bool adminMi)
+    {
+        var r = await YonetimIcinGetirAsync(id, kullaniciId, adminMi);
+        if (r == null) return "Randevu bulunamadı.";
+        if (r.Durum != RandevuDurumu.Bekliyor) return "Sadece bekleyen randevular onaylanabilir.";
+        if (r.BaslangicZamani <= DateTime.Now) return "Saati geçmiş randevu onaylanamaz.";
+
+        r.Durum = RandevuDurumu.Onaylandi;
+        r.RedNedeni = null;
+        await _db.SaveChangesAsync();
+        return null;
+    }
+
+    // Red: "Bekliyor" ya da "Onaylandı" randevu, bir nedenle reddedilebilir
+    public async Task<string?> ReddetAsync(int id, string kullaniciId, bool adminMi, string? neden)
+    {
+        var r = await YonetimIcinGetirAsync(id, kullaniciId, adminMi);
+        if (r == null) return "Randevu bulunamadı.";
+        if (r.Durum != RandevuDurumu.Bekliyor && r.Durum != RandevuDurumu.Onaylandi)
+            return "Bu randevu reddedilemez.";
+        if (string.IsNullOrWhiteSpace(neden)) return "Red nedeni yazmalısınız.";
+
+        r.Durum = RandevuDurumu.Reddedildi;
+        r.RedNedeni = neden.Trim();
+        await _db.SaveChangesAsync();
+        return null;
+    }
+
+    // Tamamla + muayene notu: onaylı randevu, randevu günü geldiyse tamamlanır.
+    // Tamamlanmış randevunun notu sonradan düzenlenebilir.
+    public async Task<string?> MuayeneNotuKaydetAsync(int id, string kullaniciId, bool adminMi, string? not)
+    {
+        var r = await YonetimIcinGetirAsync(id, kullaniciId, adminMi);
+        if (r == null) return "Randevu bulunamadı.";
+        if (string.IsNullOrWhiteSpace(not)) return "Muayene notu boş olamaz.";
+        if (not.Length > 2000) return "Muayene notu en fazla 2000 karakter olabilir.";
+
+        if (r.Durum == RandevuDurumu.Onaylandi)
+        {
+            if (r.BaslangicZamani.Date > DateTime.Today)
+                return "Randevu günü gelmeden muayene tamamlanamaz.";
+            r.Durum = RandevuDurumu.Tamamlandi;
+        }
+        else if (r.Durum != RandevuDurumu.Tamamlandi)
+        {
+            return "Muayene notu sadece onaylanmış veya tamamlanmış randevuya girilebilir.";
+        }
+
+        r.MuayeneNotu = not.Trim();
+        await _db.SaveChangesAsync();
+        return null;
+    }
+
+    // Admin silme (CRUD'un Delete adımı)
+    public async Task<string?> SilAsync(int id, string kullaniciId, bool adminMi)
+    {
+        if (!adminMi) return "Randevuyu sadece Admin silebilir.";
+        var r = await YonetimIcinGetirAsync(id, kullaniciId, adminMi);
+        if (r == null) return "Randevu bulunamadı.";
+        _db.Randevular.Remove(r);
+        await _db.SaveChangesAsync();
+        return null;
     }
 
     // Üyenin kendi randevuları
