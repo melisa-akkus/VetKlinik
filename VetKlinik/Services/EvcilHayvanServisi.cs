@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
+using VetKlinik.Dtos;
 using VetKlinik.Models;
 
 namespace VetKlinik.Services;
@@ -102,6 +103,22 @@ public class EvcilHayvanServisi
         if (asi.SonrakiDozTarihi.HasValue && asi.SonrakiDozTarihi <= asi.YapildigiTarih)
             hatalar.Add("Sonraki doz tarihi, aşı tarihinden sonra olmalı.");
         return hatalar;
+    }
+
+    // Hayvanın aşı takvimi: geçmiş aşılar ve yaklaşan (sonraki doz tarihi gelecekte olan) aşılar.
+    // REST API ve MCP aracı "asi_takvimi" aynı metodu kullanır.
+    public static AsiTakvimiDto AsiTakvimiOlustur(EvcilHayvan hayvan)
+    {
+        var bugun = DateOnly.FromDateTime(DateTime.Today);
+        AsiDto Cevir(AsiKaydi a) => new(a.Id, a.AsiAdi, a.YapildigiTarih, a.SonrakiDozTarihi, AsiDurumu(a));
+
+        var gecmis = hayvan.AsiKayitlari.OrderByDescending(a => a.YapildigiTarih).Select(Cevir).ToList();
+        var yaklasan = hayvan.AsiKayitlari
+            .Where(a => a.SonrakiDozTarihi.HasValue)
+            .OrderBy(a => a.SonrakiDozTarihi)
+            .Select(Cevir)
+            .ToList();
+        return new AsiTakvimiDto(hayvan.Id, hayvan.Ad, gecmis, yaklasan);
     }
 
     // Aşının durumunu metin olarak verir: tablo rozetleri ve API/MCP cevapları için

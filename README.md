@@ -136,4 +136,46 @@ Tüm kurallar `Services/RandevuServisi.cs` içinde tek yerde yazılıdır (MVC, 
 - Veteriner **Randevu Yönetimi** sayfasında yalnızca kendi randevularını görür; Admin hepsini görür ve silebilir.
 - Muayene notu randevu günü gelince girilebilir; kaydedilince randevu **Tamamlandı** olur ve üye notu kendi sayfasında görür.
 
+## REST API
+
+API uçları `Controllers/Api` klasöründedir. Entity yerine **DTO** (`Dtos/ApiDtolari.cs`) döndürülür, filtrelemeler **LINQ** ile yapılır.
+Giriş gerektiren uçlarda giriş yoksa **401**, yetki yoksa **403** döner. Örnek istekler: `VetKlinik/VetKlinik.http`.
+
+| Metot | Uç | Açıklama | Kodlar |
+|---|---|---|---|
+| GET | `/api/hizmetler?maksSure=&maksUcret=` | Hizmet listesi (filtreli) | 200 |
+| GET | `/api/hizmetler/{id}` | Tek hizmet | 200, 404 |
+| POST | `/api/hizmetler` | Hizmet ekle (Admin) | 201, 400, 401, 403 |
+| GET | `/api/veterinerler?uzmanlik=&hizmetId=&gun=` | Tüm veterinerler / filtreli liste | 200 |
+| GET | `/api/veterinerler/{id}` | Tek veteriner | 200, 404 |
+| GET | `/api/randevular/uygun-saatler?hizmetId=&tarih=` | Belirli tarihte, seçilen hizmet için uygun hekimler | 200, 400, 404 |
+| GET | `/api/randevular` | Üyenin randevuları | 200, 401 |
+| POST | `/api/randevular` | Randevu oluştur (Bekliyor) | 201, 400, 401 |
+| GET | `/api/evcilhayvanlar/{id}/asilar` | Aşı geçmişi ve yaklaşan aşılar | 200, 401, 404 |
+| GET | `/api/raporlar/hizmet-ciro?baslangic=&bitis=` | Hizmet türüne göre randevu sayısı ve ciro (Admin) | 200, 400, 401, 403 |
+
+Admin panelindeki rapor tablosu bu API'den **jQuery AJAX** ile beslenir.
+
+**Örnek istek:**
+
+```http
+GET /api/veterinerler?hizmetId=2&gun=1
+```
+
+**Örnek cevap (200 OK):**
+
+```json
+[
+  {
+    "id": 1,
+    "adSoyad": "Melisa Akkuş",
+    "uzmanlik": "Cerrahi",
+    "hizmetler": ["Aşı"],
+    "calismaSaatleri": ["Pazartesi 09:00-17:00"]
+  }
+]
+```
+
+_(Ekran görüntüsü eklenecek)_
+
 _Rapor bölümleri (ekran görüntüleri, REST API, MCP) proje ilerledikçe eklenecektir._

@@ -29,3 +29,65 @@
         </div>
     }
 </div>
+
+@* Hizmet bazlı rapor: veriler REST API'den (/api/raporlar/hizmet-ciro) jQuery AJAX ile çekilir *@
+<div class="card mt-4 shadow-sm">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+            <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Hizmet Türüne Göre Randevu ve Ciro Raporu</h5>
+            <form id="raporFormu" class="d-flex gap-2 align-items-end">
+                <div><label class="form-label small mb-0">Başlangıç</label><input type="date" id="raporBas" class="form-control form-control-sm" /></div>
+                <div><label class="form-label small mb-0">Bitiş</label><input type="date" id="raporBit" class="form-control form-control-sm" /></div>
+                <button type="submit" class="btn btn-sm btn-teal">Getir</button>
+            </form>
+        </div>
+        <table class="table table-sm mb-1">
+            <thead class="table-light"><tr><th>Hizmet</th><th class="text-end">Randevu</th><th class="text-end">Tamamlanan</th><th class="text-end">Ciro</th></tr></thead>
+            <tbody id="raporGovde"><tr><td colspan="4" class="text-muted">Yükleniyor...</td></tr></tbody>
+            <tfoot id="raporToplam" class="fw-bold"></tfoot>
+        </table>
+        <div class="small text-muted">Ciroya Onaylandı ve Tamamlandı durumundaki randevular dahildir. Kaynak: <code>GET /api/raporlar/hizmet-ciro</code></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            var tl = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' });
+
+            function raporuGetir() {
+                var parametreler = {};
+                if ($('#raporBas').val()) parametreler.baslangic = $('#raporBas').val();
+                if ($('#raporBit').val()) parametreler.bitis = $('#raporBit').val();
+
+                $.getJSON('/api/raporlar/hizmet-ciro', parametreler)
+                    .done(function (satirlar) {
+                        var $govde = $('#raporGovde').empty();
+                        var toplamRandevu = 0, toplamCiro = 0;
+                        if (!satirlar.length) {
+                            $govde.append('<tr><td colspan="4" class="text-muted">Bu aralıkta randevu yok.</td></tr>');
+                        }
+                        $.each(satirlar, function (_, s) {
+                            toplamRandevu += s.randevuSayisi; toplamCiro += s.ciro;
+                            $('<tr>')
+                                .append($('<td>').text(s.hizmet))
+                                .append($('<td class="text-end">').text(s.randevuSayisi))
+                                .append($('<td class="text-end">').text(s.tamamlananSayisi))
+                                .append($('<td class="text-end">').text(tl.format(s.ciro)))
+                                .appendTo($govde);
+                        });
+                        $('#raporToplam').html('<tr><td>Toplam</td><td class="text-end">' + toplamRandevu +
+                            '</td><td></td><td class="text-end">' + tl.format(toplamCiro) + '</td></tr>');
+                    })
+                    .fail(function (xhr) {
+                        var mesaj = (xhr.responseJSON && xhr.responseJSON.mesaj) || ('Hata: ' + xhr.status);
+                        $('#raporGovde').html('<tr><td colspan="4" class="text-danger"></td></tr>').find('td').text(mesaj);
+                        $('#raporToplam').empty();
+                    });
+            }
+
+            $('#raporFormu').on('submit', function (e) { e.preventDefault(); raporuGetir(); });
+            raporuGetir();
+        });
+    </script>
+}

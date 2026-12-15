@@ -1,0 +1,44 @@
+### VetKlinik REST API örnek istekleri
+### Visual Studio'da bu dosyayı açıp her isteğin üstündeki "Send request" bağlantısına tıklayın.
+### Giriş gerektiren uçları (aşılar, rapor, randevu oluşturma) tarayıcıda giriş yaptıktan sonra
+### doğrudan adres çubuğundan da deneyebilirsiniz.
+
+@adres = http://localhost:5000
+
+### 1) Tüm hizmetler (200)
+GET {{adres}}/api/hizmetler
+
+### 2) Filtre: en fazla 30 dakika süren hizmetler (LINQ)
+GET {{adres}}/api/hizmetler?maksSure=30
+
+### 3) Olmayan hizmet (404)
+GET {{adres}}/api/hizmetler/999
+
+### 4) Tüm veterinerler (200)
+GET {{adres}}/api/veterinerler
+
+### 5) Filtre: Aşı (id=2) yapan ve Pazartesi (gun=1) çalışan veterinerler (LINQ)
+GET {{adres}}/api/veterinerler?hizmetId=2&gun=1
+
+### 6) Belirli bir tarihte, seçilen hizmet için uygun hekimler ve saatler
+GET {{adres}}/api/randevular/uygun-saatler?hizmetId=2&tarih=2026-12-21
+
+### 7) Geçmiş tarih (400)
+GET {{adres}}/api/randevular/uygun-saatler?hizmetId=2&tarih=2020-01-01
+
+### 8) Giriş yapmadan aşı takvimi (401)
+GET {{adres}}/api/evcilhayvanlar/1/asilar
+
+### 9) Giriş yapmadan rapor (401) - Admin girişiyle tarayıcıda 200 döner
+GET {{adres}}/api/raporlar/hizmet-ciro?baslangic=2026-12-01&bitis=2026-12-31
+
+### 10) Giriş yapmadan hizmet ekleme (401) - Admin ile 201 Created döner
+POST {{adres}}/api/hizmetler
+Content-Type: application/json
+
+{
+  "ad": "Mikroçip Takma",
+  "aciklama": "Kimlik mikroçipi uygulaması",
+  "sureDakika": 15,
+  "ucret": 650
+}

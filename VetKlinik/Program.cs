@@ -32,6 +32,21 @@ builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Login";
     options.AccessDeniedPath = "/Account/AccessDenied";
+
+    // REST API isteklerinde giriş sayfasına yönlendirmek yerine doğru HTTP kodunu döndür:
+    // giriş yapılmamış -> 401 Unauthorized, yetki yok -> 403 Forbidden
+    options.Events.OnRedirectToLogin = baglam =>
+    {
+        if (baglam.Request.Path.StartsWithSegments("/api")) baglam.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        else baglam.Response.Redirect(baglam.RedirectUri);
+        return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToAccessDenied = baglam =>
+    {
+        if (baglam.Request.Path.StartsWithSegments("/api")) baglam.Response.StatusCode = StatusCodes.Status403Forbidden;
+        else baglam.Response.Redirect(baglam.RedirectUri);
+        return Task.CompletedTask;
+    };
 });
 
 // Servis katmanı: iş kuralları burada; MVC, API ve MCP aynı servisleri kullanır
@@ -42,6 +57,11 @@ builder.Services.AddControllersWithViews(options =>
 {
     // Ücret ve kilo gibi ondalık alanları "60.50" ve "60,50" biçiminde doğru okumak için
     options.ModelBinderProviders.Insert(0, new OndalikModelBinderSaglayici());
+})
+.AddJsonOptions(options =>
+{
+    // API cevaplarında Türkçe karakterler (ş, ğ, ü...) kaçış kodu olmadan okunabilir görünsün
+    options.JsonSerializerOptions.Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping;
 });
 
 var app = builder.Build();
