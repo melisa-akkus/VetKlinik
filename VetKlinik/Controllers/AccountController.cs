@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Cryptography;
+using VetKlinik.Altyapi;
 using VetKlinik.Models;
 using VetKlinik.ViewModels;
 
@@ -90,6 +92,37 @@ public class AccountController : Controller
     {
         await _girisYoneticisi.SignOutAsync();
         return RedirectToAction("Index", "Home");
+    }
+
+    // ---- MCP anahtarı: yapay zekâ asistanının bu hesap adına araç çağırabilmesi için ----
+
+    [Authorize]
+    [HttpGet]
+    public async Task<IActionResult> McpAnahtari()
+    {
+        var kullanici = await _kullaniciYoneticisi.GetUserAsync(User);
+        ViewBag.AnahtarVar = await _kullaniciYoneticisi.GetAuthenticationTokenAsync(
+            kullanici!, McpAnahtarKimlikDogrulama.SaglayiciAdi, McpAnahtarKimlikDogrulama.TokenAdi) != null;
+        return View();
+    }
+
+    [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> McpAnahtariOlustur()
+    {
+        var kullanici = await _kullaniciYoneticisi.GetUserAsync(User);
+
+        // Rastgele, tahmin edilemez anahtar üret; veritabanına sadece özetini (hash) kaydet
+        var anahtar = "vk_" + Convert.ToHexString(RandomNumberGenerator.GetBytes(24)).ToLowerInvariant();
+        await _kullaniciYoneticisi.SetAuthenticationTokenAsync(kullanici!,
+            McpAnahtarKimlikDogrulama.SaglayiciAdi, McpAnahtarKimlikDogrulama.TokenAdi,
+            McpAnahtarKimlikDogrulama.Ozet(anahtar));
+
+        // Anahtar sadece bir kez gösterilir
+        ViewBag.AnahtarVar = true;
+        ViewBag.YeniAnahtar = anahtar;
+        return View("McpAnahtari");
     }
 
     public IActionResult AccessDenied() => View();

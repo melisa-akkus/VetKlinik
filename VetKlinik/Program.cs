@@ -1,9 +1,12 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Altyapi;
 using VetKlinik.Data;
+using VetKlinik.Mcp;
 using VetKlinik.Models;
 using VetKlinik.Services;
 
@@ -52,6 +55,16 @@ builder.Services.ConfigureApplicationCookie(options =>
 // Servis katmanı: iş kuralları burada; MVC, API ve MCP aynı servisleri kullanır
 builder.Services.AddScoped<EvcilHayvanServisi>();
 builder.Services.AddScoped<RandevuServisi>();
+
+// MCP ucu için kişisel anahtar (Bearer) ile kimlik doğrulama şeması
+builder.Services.AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, McpAnahtarKimlikDogrulama>(McpAnahtarKimlikDogrulama.SemaAdi, null);
+
+// MCP sunucusu: araçlar VetKlinikMcpAraclari sınıfında, Streamable HTTP üzerinden /mcp adresinde
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .AddAuthorizationFilters()
+    .WithTools<VetKlinikMcpAraclari>();
 
 builder.Services.AddControllersWithViews(options =>
 {
@@ -103,5 +116,10 @@ app.MapControllerRoute(
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
+
+// MCP ucu: sadece geçerli MCP anahtarı olan (giriş yapmış) kullanıcılar erişebilir
+app.MapMcp("/mcp").RequireAuthorization(new AuthorizationPolicyBuilder(McpAnahtarKimlikDogrulama.SemaAdi)
+    .RequireAuthenticatedUser()
+    .Build());
 
 app.Run();

@@ -178,4 +178,26 @@ GET /api/veterinerler?hizmetId=2&gun=1
 
 _(Ekran görüntüsü eklenecek)_
 
+## Yapay Zekâ Entegrasyonu – MCP Sunucusu
+
+Uygulama, `ModelContextProtocol.AspNetCore` paketiyle **http://localhost:5000/mcp** adresinde (Streamable HTTP) bir MCP sunucusu sunar.
+Araçlar `Mcp/VetKlinikMcpAraclari.cs` dosyasındadır ve **MVC sayfaları ile REST API'nin kullandığı aynı servisleri**
+(`RandevuServisi`, `EvcilHayvanServisi`) çağırır; iş kuralları tek yerde kalır.
+
+| Araç | Ne yapar | Veri yazar mı? |
+|---|---|---|
+| `hizmetleri_listele()` | Hizmetleri süre ve ücretiyle listeler | Hayır |
+| `uygun_saatler(hizmet, tarih)` | O gün boş olan hekim ve saatleri listeler | Hayır |
+| `asi_takvimi(hayvanAdi)` | Evcil hayvanın geçmiş ve yaklaşan aşılarını döner | Hayır |
+| `randevularim()` | Kullanıcının randevularını listeler | Hayır |
+| `randevu_olustur(hayvanAdi, hizmet, veterinerId, tarih, saat)` | **Bekliyor** durumunda randevu oluşturur; çakışma varsa nedenini açıklar | **Evet** |
+
+**Yetkilendirme:** `/mcp` ucu korumalıdır. Her kullanıcı sitede **MCP** menüsünden kişisel anahtar üretir; istemci
+`Authorization: Bearer <anahtar>` başlığını gönderir (`Altyapi/McpAnahtarKimlikDogrulama.cs`). Veritabanında anahtarın yalnızca
+SHA-256 özeti saklanır. Araçlar isteği yapan kullanıcının kimliğiyle (`ClaimsPrincipal`) çalışır, sadece onun hayvanlarını ve randevularını döndürür.
+
+**Test:** `npx @modelcontextprotocol/inspector` → Transport: Streamable HTTP, URL: `http://localhost:5000/mcp`, Bearer anahtarı.
+
+_(MCP istemcisinden araç çağrısı ekran görüntüsü eklenecek)_
+
 _Rapor bölümleri (ekran görüntüleri, REST API, MCP) proje ilerledikçe eklenecektir._
