@@ -38,11 +38,20 @@ public class McpAnahtarKimlikDogrulama : AuthenticationHandler<AuthenticationSch
 
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
     {
+        // Anahtar iki yoldan gelebilir:
+        //  1) Authorization: Bearer <anahtar> başlığı (önerilen)
+        //  2) /mcp?anahtar=<anahtar> adres parametresi (başlık eklenemeyen istemciler için, sadece yerel test)
+        string? anahtar = null;
         var baslik = Request.Headers.Authorization.ToString();
-        if (!baslik.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+        if (baslik.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+            anahtar = baslik["Bearer ".Length..].Trim();
+        else if (Request.Query.TryGetValue("anahtar", out var parametre))
+            anahtar = parametre.ToString().Trim();
+
+        if (string.IsNullOrEmpty(anahtar))
             return AuthenticateResult.NoResult();
 
-        var ozet = Ozet(baslik["Bearer ".Length..].Trim());
+        var ozet = Ozet(anahtar);
 
         // Identity'nin hazır AspNetUserTokens tablosunda anahtar özetini ara
         var kayit = await _db.UserTokens.FirstOrDefaultAsync(t =>

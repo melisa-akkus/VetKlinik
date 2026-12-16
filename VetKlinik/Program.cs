@@ -60,6 +60,13 @@ builder.Services.AddScoped<RandevuServisi>();
 builder.Services.AddAuthentication()
     .AddScheme<AuthenticationSchemeOptions, McpAnahtarKimlikDogrulama>(McpAnahtarKimlikDogrulama.SemaAdi, null);
 
+// CORS: tarayıcıda çalışan MCP istemcilerinin (ör. MCP Inspector) /mcp ucuna istek atabilmesi için
+builder.Services.AddCors(options => options.AddPolicy("Mcp", politika => politika
+    .AllowAnyOrigin()
+    .AllowAnyHeader()
+    .AllowAnyMethod()
+    .WithExposedHeaders("Mcp-Session-Id", "WWW-Authenticate")));
+
 // MCP sunucusu: araçlar VetKlinikMcpAraclari sınıfında, Streamable HTTP üzerinden /mcp adresinde
 builder.Services.AddMcpServer()
     .WithHttpTransport()
@@ -105,6 +112,7 @@ app.UseRequestLocalization(new RequestLocalizationOptions
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
+app.UseCors();
 
 app.UseAuthentication();   // Kim olduğunu belirle
 app.UseAuthorization();    // Ne yapabileceğine karar ver
@@ -120,6 +128,7 @@ app.MapControllerRoute(
 // MCP ucu: sadece geçerli MCP anahtarı olan (giriş yapmış) kullanıcılar erişebilir
 app.MapMcp("/mcp").RequireAuthorization(new AuthorizationPolicyBuilder(McpAnahtarKimlikDogrulama.SemaAdi)
     .RequireAuthenticatedUser()
-    .Build());
+    .Build())
+    .RequireCors("Mcp");
 
 app.Run();
