@@ -61,6 +61,13 @@
     </nav>
 
     <main class="container py-4 flex-grow-1">
+        @* Ana sayfa dışındaki her sayfada "Geri" düğmesi: tarayıcı geçmişinde bir önceki sayfaya döner *@
+        @if (!(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index"))
+        {
+            <button type="button" class="btn btn-link text-decoration-none px-0 mb-2 geri-btn" onclick="history.length > 1 ? history.back() : location.href='/'">
+                <i class="bi bi-arrow-left"></i> Geri
+            </button>
+        }
         @* İşlem sonrası bilgi / hata mesajları (TempData ile taşınır) *@
         @if (TempData["Basari"] is string basari)
         {

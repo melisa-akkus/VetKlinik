@@ -6,3 +6,18 @@
 .btn-teal:hover { background-color: var(--teal-koyu); border-color: var(--teal-koyu); color: #fff; }
 .navbar .btn-link.nav-link { text-decoration: none; }
 .validation-summary-valid { display: none; }
+
+/* Ana sayfa */
+body { background-color: #f6f8f8; }
+.hero { background: linear-gradient(135deg, var(--teal) 0%, #14b8a6 100%); }
+.hero-ikon { font-size: 11rem; opacity: .25; }
+.ikon-daire {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #ccfbf1; color: var(--teal); font-size: 1.3rem; flex-shrink: 0;
+}
+.hizmet-kart { transition: transform .15s ease, box-shadow .15s ease; }
+.hizmet-kart:hover { transform: translateY(-4px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.1) !important; }
+.table { background-color: #fff; }
+.card { border-radius: .75rem; }
+.geri-btn { color: var(--teal); }

@@ -54,7 +54,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 // Servis katmanı: iş kuralları burada; MVC, API ve MCP aynı servisleri kullanır
 builder.Services.AddScoped<EvcilHayvanServisi>();
-builder.Services.AddScoped<RandevuServisi>();
+builder.Services.AddScoped<RandevuServisi>(); 
 
 // MCP ucu için kişisel anahtar (Bearer) ile kimlik doğrulama şeması
 builder.Services.AddAuthentication()
@@ -114,8 +114,8 @@ app.UseStaticFiles();
 app.UseRouting();
 app.UseCors();
 
-app.UseAuthentication();   // Kim olduğunu belirle
-app.UseAuthorization();    // Ne yapabileceğine karar ver
+app.UseAuthentication();   // sen kimsin? kimlik doğrulama. her istek SIRAYLA bu kapılardan geçer.
+app.UseAuthorization();    // buna iznin var mı? yetkilendirme.
 
 app.MapControllerRoute(
     name: "areas",

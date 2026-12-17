@@ -176,7 +176,7 @@ GET /api/veterinerler?hizmetId=2&gun=1
 ]
 ```
 
-_(Ekran görüntüsü eklenecek)_
+![API cevabı](docs/ekran-goruntuleri/api-veterinerler.png)
 
 ## Yapay Zekâ Entegrasyonu – MCP Sunucusu
 
@@ -198,6 +198,23 @@ SHA-256 özeti saklanır. Araçlar isteği yapan kullanıcının kimliğiyle (`C
 
 **Test:** `npx @modelcontextprotocol/inspector` → Transport: Streamable HTTP, URL: `http://localhost:5000/mcp`, Bearer anahtarı.
 
-_(MCP istemcisinden araç çağrısı ekran görüntüsü eklenecek)_
+![MCP Inspector](docs/ekran-goruntuleri/mcp-asi-takvimi.png)
 
-_Rapor bölümleri (ekran görüntüleri, REST API, MCP) proje ilerledikçe eklenecektir._
+## Ekran Görüntüleri
+
+| Sayfa | Görüntü |
+|---|---|
+| Ana sayfa | ![Ana sayfa](docs/ekran-goruntuleri/ana-sayfa.png) |
+| Üye ol | ![Üye ol](docs/ekran-goruntuleri/uye-ol.png) |
+| Admin paneli ve ciro raporu | ![Admin paneli](docs/ekran-goruntuleri/admin-panel.png) |
+| Veteriner ve çalışma saatleri | ![Veteriner](docs/ekran-goruntuleri/veteriner-detay.png) |
+| Hayvanlarım | ![Hayvanlarım](docs/ekran-goruntuleri/hayvanlarim.png) |
+| Aşı kayıtları | ![Aşılar](docs/ekran-goruntuleri/asi-kayitlari.png) |
+| Randevu al (uygun saatler) | ![Randevu al](docs/ekran-goruntuleri/randevu-al.png) |
+| Çakışma uyarısı | ![Çakışma](docs/ekran-goruntuleri/cakisma-uyarisi.png) |
+| Randevu yönetimi (onay/red) | ![Randevu yönetimi](docs/ekran-goruntuleri/randevu-yonetim.png) |
+| Başka üyenin hayvanı (404) | ![404](docs/ekran-goruntuleri/yetkisiz-404.png) |
+| REST API cevabı | ![API](docs/ekran-goruntuleri/api-veterinerler.png) |
+| MCP Inspector – asi_takvimi | ![MCP aşı takvimi](docs/ekran-goruntuleri/mcp-asi-takvimi.png) |
+| MCP Inspector – randevu_olustur | ![MCP randevu](docs/ekran-goruntuleri/mcp-randevu-olustur.png) |
+

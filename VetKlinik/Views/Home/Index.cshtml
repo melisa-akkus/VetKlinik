@@ -1,11 +1,99 @@
+@model List<Hizmet>
 @{
     ViewData["Title"] = "Ana Sayfa";
-}
-<div class="p-5 mb-4 bg-light rounded-3 text-center">
-    <h1 class="display-5 fw-bold"><i class="bi bi-heart-pulse text-teal"></i> PatiKlinik</h1>
-    <p class="lead">Evcil dostunuz için randevu alın, aşı takvimini takip edin.</p>
-    @if (!User.Identity!.IsAuthenticated)
+    var klinik = ViewBag.Klinik as Klinik;
+    var veterinerler = (List<Veteriner>)ViewBag.Veterinerler;
+    string HizmetIkonu(string ad) => ad.ToLower() switch
     {
-        <a class="btn btn-teal btn-lg" asp-controller="Account" asp-action="Register">Hemen Üye Ol</a>
+        var a when a.Contains("aşı") => "bi-shield-plus",
+        var a when a.Contains("muayene") => "bi-clipboard2-pulse",
+        var a when a.Contains("kısır") => "bi-bandaid",
+        var a when a.Contains("diş") => "bi-emoji-smile",
+        var a when a.Contains("tıraş") || a.Contains("bakım") => "bi-scissors",
+        _ => "bi-heart-pulse"
+    };
+}
+
+@* Karşılama alanı *@
+<section class="hero rounded-4 p-5 mb-5 text-white shadow">
+    <div class="row align-items-center">
+        <div class="col-lg-7">
+            <h1 class="display-5 fw-bold mb-3">Evcil dostunuzun sağlığı bizim önceliğimiz</h1>
+            <p class="lead mb-4">@(klinik?.Ad ?? "PatiKlinik") ile online randevu alın, aşı takvimini takip edin, muayene notlarına her an ulaşın.</p>
+            @if (!User.Identity!.IsAuthenticated)
+            {
+                <a class="btn btn-light btn-lg me-2" asp-controller="Account" asp-action="Register"><i class="bi bi-person-plus"></i> Hemen Üye Ol</a>
+                <a class="btn btn-outline-light btn-lg" asp-controller="Account" asp-action="Login">Giriş Yap</a>
+            }
+            else if (User.IsInRole(Roller.Uye))
+            {
+                <a class="btn btn-light btn-lg me-2" asp-controller="Randevu" asp-action="Create"><i class="bi bi-calendar-plus"></i> Randevu Al</a>
+                <a class="btn btn-outline-light btn-lg" asp-controller="EvcilHayvan" asp-action="Index">Hayvanlarım</a>
+            }
+            else if (User.IsInRole(Roller.Veteriner))
+            {
+                <a class="btn btn-light btn-lg" asp-controller="RandevuYonetim" asp-action="Index"><i class="bi bi-calendar2-check"></i> Randevularımı Yönet</a>
+            }
+            else if (User.IsInRole(Roller.Admin))
+            {
+                <a class="btn btn-light btn-lg" asp-area="Admin" asp-controller="Panel" asp-action="Index"><i class="bi bi-speedometer2"></i> Admin Paneli</a>
+            }
+        </div>
+        <div class="col-lg-5 text-center d-none d-lg-block">
+            <i class="bi bi-heart-pulse hero-ikon"></i>
+        </div>
+    </div>
+</section>
+
+@* Hizmetler *@
+<h2 class="mb-3 fw-bold">Hizmetlerimiz</h2>
+<div class="row g-3 mb-5">
+    @foreach (var h in Model)
+    {
+        <div class="col-sm-6 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm hizmet-kart">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="ikon-daire me-3"><i class="bi @HizmetIkonu(h.Ad)"></i></span>
+                        <h5 class="card-title mb-0">@h.Ad</h5>
+                    </div>
+                    <p class="card-text text-muted small">@h.Aciklama</p>
+                </div>
+                <div class="card-footer bg-white border-0 d-flex justify-content-between">
+                    <span class="text-muted"><i class="bi bi-clock"></i> @h.SureDakika dk</span>
+                    <span class="fw-bold text-teal">@h.Ucret.ToString("C0")</span>
+                </div>
+            </div>
+        </div>
     }
+</div>
+
+@* Veterinerler ve çalışma saatleri *@
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <h2 class="mb-3 fw-bold">Hekimlerimiz</h2>
+        <div class="row g-3">
+            @foreach (var v in veterinerler)
+            {
+                <div class="col-sm-6">
+                    <div class="d-flex align-items-center p-3 bg-white rounded-3 shadow-sm">
+                        <span class="ikon-daire me-3"><i class="bi bi-person-badge"></i></span>
+                        <div><strong>@v.AdSoyad</strong><div class="small text-muted">@v.Uzmanlik</div></div>
+                    </div>
+                </div>
+            }
+            @if (!veterinerler.Any())
+            {
+                <p class="text-muted">Henüz hekim eklenmedi.</p>
+            }
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <h2 class="mb-3 fw-bold">İletişim</h2>
+        <div class="p-3 bg-white rounded-3 shadow-sm">
+            <p class="mb-2"><i class="bi bi-clock text-teal"></i> @klinik?.AcilisSaati.ToString("HH:mm") - @klinik?.KapanisSaati.ToString("HH:mm")</p>
+            <p class="mb-2"><i class="bi bi-geo-alt text-teal"></i> @klinik?.Adres</p>
+            <p class="mb-0"><i class="bi bi-telephone text-teal"></i> @klinik?.Telefon</p>
+        </div>
+    </div>
 </div>

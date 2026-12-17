@@ -1,0 +1,1 @@
+Bu klasöre README.md içinde listelenen ekran görüntüleri (PNG) konur.
